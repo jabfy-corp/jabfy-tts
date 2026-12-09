@@ -111,3 +111,16 @@ Creating a GitHub Release triggers the publish workflow automatically. The workf
 | [docs/tests.md](docs/tests.md) | Vérifications, CI et publication |
 | [docs/code/README.md](docs/code/README.md) | Documentation du code, fichier par fichier |
 
+
+## Local French speech server
+
+Install Rust and espeak-ng (CLI and development library). On macOS with Homebrew,
+run `brew install espeak-ng`. Set `JABFY_TTS_ASSETS` to a directory containing
+`model.onnx`, `tokenizer.json` and `ff_siwis.bin` from the
+[Kokoro model distribution](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/tree/1939ad2a8e416c0acfeecc08a694d14ef25f2231).
+Start `cargo run --bin jabfy-tts-server`. The process loads the model once.
+
+- `GET /health` returns 200 after loading.
+- `POST /speech` accepts a UTF-8 reply as plain text (up to 8192 bytes).
+  The result is a mono PCM WAV at 24 kHz. The server phonemizes in French
+  and synthesizes with the Siwis voice. It listens on 127.0.0.1:8091 by default.
