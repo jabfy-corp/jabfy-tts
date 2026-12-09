@@ -49,6 +49,15 @@ impl JabfyTts {
             .generate_speech(text, &self.voice, options.speed)
     }
 
+    /// Synthesize IPA phonemes produced for the voice's language.
+    pub fn synthesize_phonemes(
+        &mut self,
+        ipa: &str,
+    ) -> Result<GeneratedAudio, Box<dyn std::error::Error>> {
+        self.engine
+            .generate_speech_from_phonemes(ipa, &self.voice, 1.0)
+    }
+
     /// Start a streaming session — feed tokens as they arrive and get back
     /// audio for each completed sentence.
     pub fn stream(&mut self, options: TtsOptions) -> TtsStream<'_> {
