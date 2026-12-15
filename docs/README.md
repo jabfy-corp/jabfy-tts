@@ -6,21 +6,19 @@ La crate TTS de Jabfy : elle convertit en parole la sortie texte d'Ollama, enti�
 
 ```mermaid
 flowchart LR
-  ollama[Ollama<br/>sortie token par token] --> core[jabfy-core<br/>raisonnement]
-  core -->|tokens| stream[TtsStream<br/>tampon de phrases]
-  subgraph tts[jabfy-tts]
-    stream -->|phrase complète| engine[JabfyTts]
-    engine --> audio[GeneratedAudio<br/>PCM 24 kHz]
-  end
+  core[jabfy-core] -->|POST /speech · réponse complète| server[jabfy-tts-server]
+  server --> engine[JabfyTts]
+  engine -->|WAV mono 24 kHz| server
+  server -->|audio/wav| core
   engine --- koko[kokoroxide<br/>Kokoro-82M · ONNX Runtime]
   koko --- esp[espeak-ng<br/>texte → phonèmes]
 ```
 
-jabfy-tts est une bibliothèque Rust : le composant qui l'utilise l'embarque dans son processus.
+Le serveur HTTP embarque la bibliothèque Rust. Une application Rust peut aussi utiliser la crate directement.
 
 | Composant | Relation avec jabfy-tts |
 |---|---|
-| jabfy-core | Consommateur prévu : il pousse la sortie d'Ollama dans `TtsStream` et joue chaque `GeneratedAudio` produit. |
+| jabfy-core | Envoie la réponse finale au serveur HTTP et fournit le WAV au client. |
 | kokoroxide | Moteur de synthèse sous-jacent : jabfy-tts n'est qu'une surcouche ergonomique au-dessus de lui. |
 | espeak-ng | Dépendance système de kokoroxide : conversion texte → phonèmes, requise au build et à l'exécution. |
 | Assets Kokoro | Modèle ONNX, `tokenizer.json`, fichiers voix `.bin` : téléchargés à part, jamais embarqués dans la crate. |
@@ -37,7 +35,7 @@ jabfy-tts est une bibliothèque Rust : le composant qui l'utilise l'embarque dan
 | [Tests](tests.md) | Vérifications locales, CI et publication |
 | [Documentation du code](code/README.md) | Carte des fichiers source, une page par fichier |
 
-## Deux façons de l'utiliser
+## Deux modes de la bibliothèque Rust
 
 - **Ponctuelle** : `tts.synthesize(texte, options)` synthétise une chaîne complète et renvoie un `GeneratedAudio`.
 - **En flux** : `tts.stream(options)` renvoie un `TtsStream` qui tamponne les tokens poussés via `push` et synthétise l'audio dès qu'une phrase est terminée — pensé pour la sortie token par token d'Ollama.

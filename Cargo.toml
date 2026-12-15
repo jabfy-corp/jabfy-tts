@@ -11,6 +11,7 @@ name = "jabfy_tts"
 path = "src/lib.rs"
 
 [dependencies]
+tiny_http = "0.12"
 # crates.io release 0.1.5 pins ort = "1.16", and every 1.16.x release of ort
 # has since been yanked, making it un-buildable from a fresh lockfile. Use
 # this unmerged fork/branch which migrates to ort 2.0.0-rc.12 until upstream
@@ -21,4 +22,4 @@ kokoroxide = { git = "https://github.com/janispauls/kokoroxide", branch = "ort_v
 # kokoroxide's `ort` dependency so it compiles. `lax-feature-matching` lets
 # ort-sys fall back to a prebuilt binary on platforms (e.g. Windows/Linux)
 # that don't ship a `coreml`-flavored build.
-ort = { version = "2.0.0-rc.13", features = ["coreml", "lax-feature-matching"] }
+ort = { version = "=2.0.0-rc.13", features = ["coreml", "lax-feature-matching"] }
